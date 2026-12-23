@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tool Download Videos &amp; Audio - Web</title>
+  <style>
+    :root {
+      --bg: #dadada;
+      --card: #f3f4f6;
+      --text: #111827;
+      --title: #00557f;
+      --border: #9ca3af;
+      --input-bg: #ffffff;
+      --btn-bg: #00557f;
+      --btn-hover: #006da3;
+      --btn-text: #ffffff;
+      --th-bg: #00557f;
+      --th-text: #ffffff;
+      --log-bg: #000000;
+      --log-text: #00ff88;
+    }
+    body.dark {
+      --bg: #1e1e2e;
+      --card: #181825;
+      --text: #cdd6f4;
+      --title: #89b4fa;
+      --border: #45475a;
+      --input-bg: #181825;
+      --btn-bg: #313244;
+      --btn-hover: #45475a;
+      --btn-text: #cdd6f4;
+      --th-bg: #313244;
+      --th-text: #cdd6f4;
+      --log-bg: #0d0d14;
+      --log-text: #a6e3a1;
+    }
+    * { box-sizing: border-box; font-family: "Segoe UI", sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.2s, color 0.2s;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header-spacer { width: 44px; }
+    .header h1 {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--title);
+      text-align: center;
+      flex: 1;
+    }
+    .theme-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .subtitle {
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+      margin-top: -4px;
+    }
+    .social-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .social-row a {
+      text-decoration: none;
+      padding: 5px 12px;
+      border-radius: 5px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+    }
+    .social-row a:hover { background: var(--btn-hover); }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 720px) {
+      .controls { grid-template-columns: repeat(2, 1fr); }
+    }
+    button, select, input[type="text"] {
+      height: 34px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .ctrl-btn {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ctrl-btn:hover { background: var(--btn-hover); }
+    select {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-weight: 700;
+      padding: 0 8px;
+      cursor: pointer;
+    }
+    textarea {
+      width: 100%;
+      height: 110px;
+      padding: 8px;
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      resize: vertical;
+      font-size: 13px;
+    }
+    .save-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .save-row label {
+      font-weight: 700;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .save-row input {
+      flex: 1;
+      padding: 0 10px;
+      background: var(--input-bg);
+      color: var(--text);
+    }
+    .table-wrap {
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      overflow: auto;
+      max-height: 260px;
+      background: var(--input-bg);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th {
+      background: var(--th-bg);
+      color: var(--th-text);
+      position: sticky;
+      top: 0;
+    }
+    .progress-wrap {
+      width: 100%;
+      height: 24px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+      position: relative;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #0ea5e9;
+      transition: width 0.25s;
+    }
+    .progress-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .log-box {
+      height: 130px;
+      background: var(--log-bg);
+      color: var(--log-text);
+      border-radius: 6px;
+      padding: 8px;
+      overflow-y: auto;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn-start {
+      height: 38px;
+      background: #0077b6;
+      color: #fff;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-start:hover { background: #0096c7; }
+    .btn-stop {
+      height: 38px;
+      background: #dc2626;
+      color: #fff;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-stop:hover { background: #ef4444; }
+  </style>
+</head>
+<body class="dark">
+  <div class="container">
+    <div class="header">
+      <div class="header-spacer"></div>
+      <h1>Tool Download Videos</h1>
+      <button class="theme-btn" id="themeBtn" title="Toggle Dark/Light">☀️</button>
+    </div>
+    <div class="subtitle">Link Download Photo Videos Audio Auto Convert To Mp3 &amp; Icon</div>
+
+    <div class="social-row">
+      <a href="https://www.facebook.com" target="_blank">Facebook</a>
+      <a href="https://www.tiktok.com" target="_blank">TikTok</a>
+      <a href="https://www.youtube.com" target="_blank">YouTube</a>
+      <a href="https://www.instagram.com" target="_blank">Instagram</a>
+    </div>
+
+    <div class="controls">
+      <button class="ctrl-btn" onclick="pasteLinks()">Paste Link</button>
+      <button class="ctrl-btn" onclick="clearAll()">Clear</button>
+      <button class="ctrl-btn" onclick="extractLinks()">Extract</button>
+      <button class="ctrl-btn" onclick="loadToTable()">Load</button>
+      <select id="mediaType">
+        <option value="Videos">Videos</option>
+        <option value="MP3">MP3</option>
+        <option value="Photo">Photo</option>
+        <option value="Icon">Icon</option>
+      </select>
+      <select id="quality">
+        <option value="Best">Quality (Best)</option>
+        <option value="4K">4K</option>
+        <option value="2K">2K</option>
+        <option value="1080p">1080p</option>
+        <option value="720p">720p</option>
+        <option value="16px">16px</option>
+        <option value="24px">24px</option>
+        <option value="32px">32px</option>
+      </select>
+    </div>
+
+    <textarea id="inputBox" placeholder="Paste links or HTML here..."></textarea>
+
+    <div class="save-row">
+      <label for="saveDir">Save Folder:</label>
+      <input type="text" id="saveDir" value="C:\My Videos" />
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:45px;">#</th>
+            <th>Link URL</th>
+            <th style="width:90px;">Type</th>
+            <th style="width:90px;">Quality</th>
+            <th style="width:110px;">Status</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+      <div class="progress-text" id="progressText">0%</div>
+    </div>
+
+    <div class="log-box" id="logBox">Ready.</div>
+
+    <div class="action-row">
+      <button class="btn-start" onclick="startDownload()">Start Download</button>
+      <button class="btn-stop" onclick="stopDownload()">Stop Download</button>
+    </div>
+  </div>
+
+  <script>
+    let queue = [];
+    let pollTimer = null;
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      document.getElementById("themeBtn").textContent =
+        document.body.classList.contains("dark") ? "☀️" : "🌙";
+    });
+
+    function appendLog(msg) {
+      const box = document.getElementById("logBox");
+      box.textContent += "\n" + msg;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function pasteLinks() {
+      try {
+        const text = await navigator.clipboard.readText();
+        const box = document.getElementById("inputBox");
+        box.value = box.value ? box.value + "\n" + text : text;
+        appendLog("Pasted from clipboard.");
+      } catch {
+        appendLog("Clipboard permission denied. Please press Ctrl+V in the box.");
+      }
+    }
+
+    function clearAll() {
+      document.getElementById("inputBox").value = "";
+      queue = [];
+      renderTable();
+      document.getElementById("progressBar").style.width = "0%";
+      document.getElementById("progressText").textContent = "0%";
+      document.getElementById("logBox").textContent = "Cleared.";
+    }
+
+    function extractLinks() {
+      const raw = document.getElementById("inputBox").value;
+      const matches = raw.match(/https?:\/\/[^\s<>"']+/g) || [];
+      const seen = new Set();
+      let urls = [];
+      for (let u of matches) {
+        u = u.replace(/[).,;]+$/, "");
+        if (!seen.has(u)) {
+          seen.add(u);
+          urls.push(u);
+        }
+      }
+      const mediaType = document.getElementById("mediaType").value.toLowerCase();
+      if (mediaType === "icon") {
+        const iconUrls = urls.filter(
+          (u) =>
+            u.includes("cdn-icons-png.flaticon.com") ||
+            /\.(png|ico|svg|webp)(\?|$)/i.test(u)
+        );
+        if (iconUrls.length) urls = iconUrls;
+      }
+      if (urls.length) {
+        document.getElementById("inputBox").value = urls.join("\n");
+        appendLog(`Extracted ${urls.length} link(s).`);
+        loadToTable();
+      } else {
+        appendLog("No valid URLs found.");
+      }
+    }
+
+    function loadToTable() {
+      const lines = document
+        .getElementById("inputBox")
+        .value.split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (!lines.length) {
+        alert("Please paste or enter link(s) first!");
+        return;
+      }
+      const mediaType = document.getElementById("mediaType").value;
+      const quality = document.getElementById("quality").value;
+      for (const url of lines) {
+        queue.push({ url, media_type: mediaType, quality, status: "Ready" });
+      }
+      renderTable();
+      appendLog(`Loaded ${lines.length} link(s) to table.`);
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = queue
+        .map(
+          (item, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td style="word-break:break-all;">${item.url}</td>
+          <td>${item.media_type}</td>
+          <td>${item.quality}</td>
+          <td>${item.status}</td>
+        </tr>`
+        )
+        .join("");
+    }
+
+    async function startDownload() {
+      if (!queue.length) {
+        alert("Table is empty!");
+        return;
+      }
+      const saveDir = document.getElementById("saveDir").value.trim() || "C:\\My Videos";
+      const res = await fetch("/api/download", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ save_dir: saveDir, items: queue }),
+      });
+      const data = await res.json();
+      appendLog(data.message || "Download started...");
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(pollStatus, 800);
+    }
+
+    async function stopDownload() {
+      await fetch("/api/stop", { method: "POST" });
+      appendLog("Stop requested.");
+    }
+
+    async function pollStatus() {
+      try {
+        const res = await fetch("/api/status");
+        const data = await res.json();
+        if (Array.isArray(data.statuses)) {
+          data.statuses.forEach((st, i) => {
+            if (queue[i]) queue[i].status = st;
+          });
+          renderTable();
+        }
+        document.getElementById("progressBar").style.width = `${data.progress || 0}%`;
+        document.getElementById("progressText").textContent = `${data.progress || 0}%`;
+        if (Array.isArray(data.logs) && data.logs.length) {
+          const box = document.getElementById("logBox");
+          box.textContent = data.logs.join("\n");
+          box.scrollTop = box.scrollHeight;
+        }
+        if (!data.running && pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+      } catch {}
+    }
+  </script>
+</body>
+</html>
