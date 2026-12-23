@@ -1,478 +1,565 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tool Download Videos &amp; Audio - Web</title>
-  <style>
-    :root {
-      --bg: #dadada;
-      --card: #f3f4f6;
-      --text: #111827;
-      --title: #00557f;
-      --border: #9ca3af;
-      --input-bg: #ffffff;
-      --btn-bg: #00557f;
-      --btn-hover: #006da3;
-      --btn-text: #ffffff;
-      --th-bg: #00557f;
-      --th-text: #ffffff;
-      --log-bg: #000000;
-      --log-text: #00ff88;
-    }
-    body.dark {
-      --bg: #1e1e2e;
-      --card: #181825;
-      --text: #cdd6f4;
-      --title: #89b4fa;
-      --border: #45475a;
-      --input-bg: #181825;
-      --btn-bg: #313244;
-      --btn-hover: #45475a;
-      --btn-text: #cdd6f4;
-      --th-bg: #313244;
-      --th-text: #cdd6f4;
-      --log-bg: #0d0d14;
-      --log-text: #a6e3a1;
-    }
-    * { box-sizing: border-box; font-family: "Segoe UI", sans-serif; }
-    body {
-      margin: 0;
-      padding: 16px;
-      background: var(--bg);
-      color: var(--text);
-      transition: background 0.2s, color 0.2s;
-    }
-    .container {
-      max-width: 1100px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .header-spacer { width: 44px; }
-    .header h1 {
-      margin: 0;
-      font-size: 32px;
-      font-weight: 900;
-      color: var(--title);
-      text-align: center;
-      flex: 1;
-    }
-    .theme-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--btn-bg);
-      color: var(--btn-text);
-      font-size: 20px;
-      cursor: pointer;
-    }
-    .subtitle {
-      text-align: center;
-      font-weight: 700;
-      font-size: 14px;
-      margin-top: -4px;
-    }
-    .social-row {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .social-row a {
-      text-decoration: none;
-      padding: 5px 12px;
-      border-radius: 5px;
-      background: var(--btn-bg);
-      color: var(--btn-text);
-      font-size: 13px;
-      font-weight: 600;
-      border: 1px solid var(--border);
-    }
-    .social-row a:hover { background: var(--btn-hover); }
-    .controls {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 8px;
-    }
-    @media (max-width: 720px) {
-      .controls { grid-template-columns: repeat(2, 1fr); }
-    }
-    button, select, input[type="text"] {
-      height: 34px;
-      border-radius: 5px;
-      border: 1px solid var(--border);
-      font-size: 13px;
-    }
-    .ctrl-btn {
-      background: var(--btn-bg);
-      color: var(--btn-text);
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .ctrl-btn:hover { background: var(--btn-hover); }
-    select {
-      background: var(--btn-bg);
-      color: var(--btn-text);
-      font-weight: 700;
-      padding: 0 8px;
-      cursor: pointer;
-    }
-    textarea {
-      width: 100%;
-      height: 110px;
-      padding: 8px;
-      border-radius: 6px;
-      border: 2px solid var(--border);
-      background: var(--input-bg);
-      color: var(--text);
-      resize: vertical;
-      font-size: 13px;
-    }
-    .save-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    .save-row label {
-      font-weight: 700;
-      font-size: 13px;
-      white-space: nowrap;
-    }
-    .save-row input {
-      flex: 1;
-      padding: 0 10px;
-      background: var(--input-bg);
-      color: var(--text);
-    }
-    .table-wrap {
-      border: 2px solid var(--border);
-      border-radius: 6px;
-      overflow: auto;
-      max-height: 260px;
-      background: var(--input-bg);
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-    th, td {
-      padding: 7px 10px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-    }
-    th {
-      background: var(--th-bg);
-      color: var(--th-text);
-      position: sticky;
-      top: 0;
-    }
-    .progress-wrap {
-      width: 100%;
-      height: 24px;
-      background: var(--input-bg);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      overflow: hidden;
-      position: relative;
-    }
-    .progress-bar {
-      height: 100%;
-      width: 0%;
-      background: #0ea5e9;
-      transition: width 0.25s;
-    }
-    .progress-text {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .log-box {
-      height: 130px;
-      background: var(--log-bg);
-      color: var(--log-text);
-      border-radius: 6px;
-      padding: 8px;
-      overflow-y: auto;
-      font-family: Consolas, monospace;
-      font-size: 12px;
-      white-space: pre-wrap;
-    }
-    .action-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 10px;
-    }
-    .btn-start {
-      height: 38px;
-      background: #0077b6;
-      color: #fff;
-      font-weight: 700;
-      border: none;
-      cursor: pointer;
-    }
-    .btn-start:hover { background: #0096c7; }
-    .btn-stop {
-      height: 38px;
-      background: #dc2626;
-      color: #fff;
-      font-weight: 700;
-      border: none;
-      cursor: pointer;
-    }
-    .btn-stop:hover { background: #ef4444; }
-  </style>
-</head>
-<body class="dark">
-  <div class="container">
-    <div class="header">
-      <div class="header-spacer"></div>
-      <h1>Tool Download Videos</h1>
-      <button class="theme-btn" id="themeBtn" title="Toggle Dark/Light">☀️</button>
+<!doctype html>
+
+
+
+
+<!-- ============================================================
+     ✅ FORCE DESKTOP VIEW (1000px គ្រប់ឧបករណ៍)
+     ============================================================ -->
+
+
+
+Xổ số Minh Ngọc – Kết Quả Xổ Số Trực Tiếp Nhanh Nhất
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&amp;display=swap" rel="stylesheet" />
+<style>
+/* ================= BASE ================= */
+* { box-sizing: border-box; }
+html { background: #e9edf2; -webkit-text-size-adjust: 1005px; }
+body {
+  width: 1005px; min-width: 1005px; max-width: 1005px;
+  margin: 0 auto; background: #fff;
+  font: 13px/1.55 Arial, Helvetica, sans-serif; color: #222;
+  box-shadow: 0 0 14px rgba(0,0,0,.18);
+  color: #fff;
+}
+a { text-decoration: none; color: inherit; }
+ul { list-style: none; margin: 0; padding: 0; }
+
+/* ================= TOP BAR ================= */
+.topbar { background: #1263a8; color: #fff; font-size: 12px; height: 28px; }
+.topbar .inner { display: flex; align-items: center; height: 28px; padding: 0 12px; }
+.topbar a { color: #fff; margin-right: 14px; }
+.topbar a:hover { text-decoration: underline; }
+.topbar .right { margin-left: auto; }
+
+/* ================= HEADER ================= */
+.header { display: flex; align-items: center; padding: 10px 12px; background: #fff; }
+.logo { font: bold 30px/1 Georgia, "Times New Roman", serif; color: #c8102e; }
+.logo span {
+  display: block; margin-top: 5px; font: 11px/1 Arial, sans-serif;
+  letter-spacing: 2px; color: #666;
+}
+.header .banner {
+  margin-left: auto; width: 80%; height: 60px;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(90deg, #ffe9ea, #fff2e0);
+  border: 1px dashed #e0b4b8; color: #c8102e; font-weight: bold;
+}
+
+/* ================= NAVBAR ================= */
+.main-nav {
+  position: relative; z-index: 100;
+  background: linear-gradient(#d21c31, #9c0b1d);
+  border-top: 1px solid #ef5f6f;
+  border-bottom: 2px solid #7b0a17;
+}
+.nav-list { display: flex; flex-wrap: nowrap; }
+.nav-item { position: relative; flex: 0 0 auto; }
+.nav-item + .nav-item { border-left: 1px solid rgba(255,255,255,.22); }
+.nav-link {
+  display: block; height: 38px; line-height: 38px; padding: 0 15px;
+  color: #fff; font-weight: bold; font-size: 13px;
+  white-space: nowrap; cursor: pointer;
+}
+.nav-item:hover > .nav-link,
+.nav-item.open > .nav-link { background: rgba(0,0,0,.18); }
+.nav-item.active > .nav-link { background: rgba(0,0,0,.28); }
+
+/* caret (mũi tên) */
+.caret {
+  display: inline-block; width: 0; height: 0; margin-left: 6px;
+  vertical-align: middle;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid #fff;
+}
+.caret.right {
+  margin: 0 0 0 8px;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 5px solid #999;
+  border-right: 0;
+}
+
+/* ================= DROPDOWN ================= */
+.dropdown {
+  position: absolute; top: 100%; left: 0; min-width: 215px;
+  padding: 5px 0; background: #fff;
+  border: 1px solid #c9ccd2; border-top: 2px solid #c8102e;
+  box-shadow: 0 8px 18px rgba(0,0,0,.2);
+  z-index: 200;
+  visibility: hidden; opacity: 0; transform: translateY(6px);
+  pointer-events: none;
+  transition: opacity .15s ease, transform .15s ease, visibility .15s;
+}
+.open > .dropdown {
+  visibility: visible; opacity: 1; transform: translateY(0);
+  pointer-events: auto;
+}
+.dropdown.align-right { left: auto; right: 0; }
+
+.dropdown li { position: relative; }
+.dropdown a {
+  display: block; padding: 8px 14px; font-size: 13px; color: #333;
+  border-bottom: 1px solid #f1f1f1;
+}
+.dropdown li:last-child > a { border-bottom: 0; }
+.dropdown a:hover {
+  background: #fdeff1; color: #c8102e;
+  box-shadow: inset 3px 0 0 #c8102e;
+}
+
+/* submenu (dropdown ជាន់ទី 2) */
+.dropdown .dropdown {
+  top: -6px; left: 100%;
+  border-top: 1px solid #c9ccd2;
+  border-left: 2px solid #c8102e;
+}
+.dropdown .dropdown.flip {
+  left: auto; right: 100%;
+  border-left: 1px solid #c9ccd2;
+  border-right: 2px solid #c8102e;
+}
+
+/* ================= DEMO CONTENT ================= */
+.page { padding: 18px 14px 28px; }
+.page h1 { font-size: 18px; color: #c8102e; margin: 0 0 10px; }
+.page p { margin: 0 0 8px; color: #444; }
+.page .hint {
+  margin-top: 14px; padding: 10px 12px; background: #f7f9fc;
+  border: 1px solid #dbe3ec; border-left: 4px solid #1263a8;
+}
+
+/* ==========================================================
+   1. RESET + BODY (FIXED 1000px)
+   ========================================================== */
+:root{
+  --red:#d0021b;
+  --red2:#a30c1c;
+  --blue:#0b3d6b;
+  --blue2:#14508f;
+  --line:#cfd8e3;
+  --yellow:#ffd400;
+}
+/* ==========================================================
+   5. TICKER
+   ========================================================== */
+.ticker{
+  background:#fffbe8;
+  border-bottom:1px solid #f2e2b0;
+  color:#000;
+  font-size:15px;
+  padding:5px 8px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.ticker b{
+  background:var(--red);
+  color:#fff;
+  font-size:13px;
+  padding:2px 6px;
+  border-radius:2px;
+  white-space:nowrap;
+}
+.ticker marquee{flex:1}
+
+
+
+/* ================= FOOTER ================= */
+.footer {
+  background: #1263a8; color: #fff; text-align: center;
+  padding: 12px; font-size: 12px;
+}
+.footer strong { color: #ffd34d; }
+</style>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+/* Create three equal columns that floats next to each other */
+.column1 {
+  float: left;
+  width: 25%;
+  padding: 5px;
+  height: auto; /* Should be removed. Only for demonstration */
+  color: #933333;
+}
+
+/* Create three equal columns that floats next to each other */
+.column2 {
+  float: left;
+  width: 50%;
+  padding: 5px;
+  height: auto;
+}
+/* Create three equal columns that floats next to each other */
+.column3 {
+  float: left;
+  width: 25%;
+  padding: 5px;
+  height: auto;
+}
+/* Clear floats after the columns */
+.row:after {
+  content: "";
+  display: table;
+  clear: both;
+}
+
+.box{
+
+ width: 100%;
+  border:1px solid var(--line);
+  border-radius:4px;
+  background:#fff;
+  margin-bottom:10px;
+  overflow:hidden;
+}
+.box-title{
+
+  position:relative;
+  background:linear-gradient(180deg,#e00b25,#ac0a1e);
+  color:#fff;
+  font-family:'Times New Roman',serif;
+  font-size:15px;
+  font-weight:700;
+  text-transform:uppercase;
+  text-align:center;
+  padding:7px 10px;
+  letter-spacing:.3px;
+}
+.box-title .date{
+  position:absolute;
+  right:10px;
+  top:50%;
+  transform:translateY(-50%);
+  font-family:Arial,sans-serif;
+  font-size:11px;
+  font-weight:400;
+  text-transform:none;
+  color:#ffe9a8;
+  white-space:nowrap;
+}
+.box-foot{
+  background:#f7f9fc;
+  border-top:1px solid var(--line);
+  padding:6px 10px;
+  font-size:11px;
+  color:#777;
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+}
+.box-foot a{color:#0b3d6b;text-decoration:none}
+.box-foot a:hover{color:var(--red)}
+table, td, th {
+  border: 1px solid black;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+td {
+ text-align:center;
+}
+</style>
+
+<!-- ================= TOP BAR ================= -->
+<div class="topbar">
+  <div class="inner">
+    <a href="#">Viet</a>
+    <a href="#">ខ្មែរ</a>
+    <a href="#">English</a>
+    <span class="right" style="width:200px" height="60" ><marquee><p>For Information Please Contact : 099 322 967 – 098 322 967</p></marquee></span>
+    
+  </div>
+</div>
+<center>
+<!-- ================= HEADER ================= -->
+<div class="header">
+
+  <div class="logo">MEY BLOG</div>
+  <img border="0" data-original-height="60" data-original-width="1206" height="60" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgMi_LjdaLVY7VKFot97lklFYCr5rd1hlwtwVBnDV1N6CTYQGu8SFhAqjyfQnCGV1d6krshFH5gHpGc2tLmMXFKDKujhnae_bGUDbtw2K6nQjY8OJjpsDMUgJ7A88H0iFZ48gqU3ydP_gLfV0-z2xyh1iF8z69z4mf4LY9CWto1MtCeXgOYELXWjvhQ42w/s1600/Screenshot_218.png" width="865" />
+
+</div>
+  </center>
+<!-- ================= NAVBAR + DROPDOWN ================= -->
+<nav class="main-nav">
+  <ul class="nav-list">
+
+    <li class="nav-item active">
+      <a class="nav-link" href="#">HOME</a>
+    </li>
+
+    <!-- 1. Kết quả xổ số -->
+    <li class="nav-item has-drop">
+      <a class="nav-link" href="#">Sofeware <i class="caret"></i></a>
+      <ul class="dropdown">
+        <li><a href="#">Desktop</a></li>
+        <li><a href="#">Kết quả Miền Trung</a></li>
+        <li><a href="#">Kết quả Miền Nam</a></li>
+        <!-- submenu -->
+        <li class="has-sub">
+          <a href="#">Kết quả theo tỉnh <i class="caret right"></i></a>
+          <ul class="dropdown">
+            <li><a href="#">Hà Nội</a></li>
+            <li><a href="#">TP. Hồ Chí Minh</a></li>
+            <li><a href="#">Đà Nẵng</a></li>
+            <li><a href="#">Cần Thơ</a></li>
+            <li><a href="#">Đồng Nai</a></li>
+            <li><a href="#">Khánh Hòa</a></li>
+          </ul>
+        </li>
+        <li><a href="#">Kết quả theo ngày</a></li>
+      </ul>
+    </li>
+
+    <!-- 2. Xổ số 3 miền -->
+    <li class="nav-item has-drop">
+      <a class="nav-link" href="#">Xổ số 3 miền <i class="caret"></i></a>
+      <ul class="dropdown">
+        <li><a href="#">Xổ số Miền Bắc</a></li>
+        <li><a href="#">Xổ số Miền Trung</a></li>
+        <li><a href="#">Xổ số Miền Nam</a></li>
+        <li><a href="#">Xổ số Vietlott</a></li>
+      </ul>
+    </li>
+
+    <!-- 3. Thống kê -->
+    <li class="nav-item has-drop">
+      <a class="nav-link" href="#">Thống kê <i class="caret"></i></a>
+      <ul class="dropdown">
+        <li><a href="#">Thống kê lô tô</a></li>
+        <li><a href="#">Thống kê giải đặc biệt</a></li>
+        <li><a href="#">Thống kê đầu đuôi</a></li>
+        <li><a href="#">Thống kê tần suất</a></li>
+        <li><a href="#">Thống kê theo tỉnh</a></li>
+      </ul>
+    </li>
+
+    <!-- 4. Dò vé số -->
+    <li class="nav-item has-drop">
+      <a class="nav-link" href="#">Dò vé số <i class="caret"></i></a>
+      <ul class="dropdown">
+        <li><a href="#">Dò vé Miền Bắc</a></li>
+        <li><a href="#">Dò vé Miền Trung</a></li>
+        <li><a href="#">Dò vé Miền Nam</a></li>
+        <li><a href="#">Dò vé Vietlott</a></li>
+      </ul>
+    </li>
+
+    <li class="nav-item">
+      <a class="nav-link" href="#">In vé</a>
+    </li>
+
+    <li class="nav-item">
+      <a class="nav-link" href="#">PHOTO</a>
+    </li>
+
+    <!-- 5. Liên hệ (dropdown sẽ tự canh phải) -->
+    <li class="nav-item has-drop">
+      <a class="nav-link" href="#">CONTACT<i class="caret"></i></a>
+      <ul class="dropdown">
+        <li><a href="#">Giới thiệu</a></li>
+        <li><a href="#">Liên hệ quảng cáo</a></li>
+        <li><a href="#">Câu hỏi thường gặp</a></li>
+      </ul>
+    </li>
+
+  </ul>
+</nav>
+
+
+<div class="ticker">
+  <b>HOT NEWS</b>
+  <marquee scrollamount="4">
+    បើបងប្អូនមានចំណាប់អារម្មណ៍ ឬចង់ដឹងព័ត៌មាន មានទំនាក់ទំនងបានតាមរយៈលេខទូរស័ព្ទ
+    TEL: 099 322 967 / 098 322 967 ឬចូលទៅកាន់គេហទំព័រ www.minhngoc.net.vn
+  </marquee>
+</div>
+
+<!-- ================= DEMO CONTENT ================= -->
+
+
+<div class="row">
+  <div class="column1" style="background-color: #fff;">
+  
+<script language="javascript" src="https://www.minhngoc.net.vn/jquery/jquery-1.7.2.js"></script><link rel="stylesheet" type="text/css" href="https://www.minhngoc.net.vn/style/bangketqua_mini.css"/><div id="box_kqxs_minhngoc"><script language="javascript"> bgcolor="red";titlecolor="#fff";dbcolor="#333";fsize="14px"; kqwidth="100%"; </script><script language="javascript" src="https://www.minhngoc.net.vn/getkqxs/mien-bac.js"></script></div>
+
+ <p></p>
+ 
+    <div class="ad">
+      <img src="https://www.minhngoc.net.vn/ads/Doisotrung-300X600-(4).gif" alt="ads" width="100%" />
     </div>
-    <div class="subtitle">Link Download Photo Videos Audio Auto Convert To Mp3 &amp; Icon</div>
-
-    <div class="social-row">
-      <a href="https://www.facebook.com" target="_blank">Facebook</a>
-      <a href="https://www.tiktok.com" target="_blank">TikTok</a>
-      <a href="https://www.youtube.com" target="_blank">YouTube</a>
-      <a href="https://www.instagram.com" target="_blank">Instagram</a>
+    
+     <p></p>
+     
+    <div class="ad">
+      <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjd1BD_DAXhsTjuM85z-4Er_RSW52tL2iAGELf5c3XKrPnP_9f-b5HfE-M1WcAQUPlSkak3-oXCYXT8RCbW_Pp8stE4Jpb-ZdBR-EobT2lh-985IOmXJ197obZ1w7V4BcsqxcTj5fWE9DYUBij2C0ZhGzRni8Y-Bj3aug9mjdvtYTSLKsRTnszUVb26UmSR/s320/doi-so-trung-minh-chinh.gif" alt="ads" width="100%" />
     </div>
 
-    <div class="controls">
-      <button class="ctrl-btn" onclick="pasteLinks()">Paste Link</button>
-      <button class="ctrl-btn" onclick="clearAll()">Clear</button>
-      <button class="ctrl-btn" onclick="extractLinks()">Extract</button>
-      <button class="ctrl-btn" onclick="loadToTable()">Load</button>
-      <select id="mediaType">
-        <option value="Videos">Videos</option>
-        <option value="MP3">MP3</option>
-        <option value="Photo">Photo</option>
-        <option value="Icon">Icon</option>
-      </select>
-      <select id="quality">
-        <option value="Best">Quality (Best)</option>
-        <option value="4K">4K</option>
-        <option value="2K">2K</option>
-        <option value="1080p">1080p</option>
-        <option value="720p">720p</option>
-        <option value="16px">16px</option>
-        <option value="24px">24px</option>
-        <option value="32px">32px</option>
-      </select>
+
+
+  </div>
+  
+  
+  <div class="column2" style="background-color: #fff;">
+   <div class="box-title">Xổ số các tỉnh – 3 miền</div>
+  
+    <img height='85px' src='https://1.bp.blogspot.com/-fJxUNhFSDFU/Xn3HIx_GNZI/AAAAAAAAAP0/mkT5vBupC1kNQZXMRe4GNhO7YJVYUTKqACLcBGAsYHQ/s1600/ezgif.com-video-to-gif.gif' width='100%'/>
+    
+<table>
+<tr>
+    <td style="background-color: #A60303; color: white;">Sunday</td>
+    <td style="background-color: #A60303; color: white;">Monday</td>
+    <td style="background-color: #A60303; color: white;">Tueday</td>
+    <td style="background-color: #A60303; color: white;">Wenesday</td>
+	<td style="background-color: #A60303; color: white;">Thursday</td>
+    <td style="background-color: #A60303; color: white;">Friday</td>
+    <td style="background-color: #A60303; color: white;">Saturday</td>
+</tr>
+  <tr>
+    <th style="color: black; text-align:center;">Tiền Giang</th>
+    <th style="color: black; text-align:center;">HCM</th>
+    <th style="color: black; text-align:center;">Bến Tre</th>
+    <th style="color: black; text-align:center;">Đồng Nai</th>
+    <th style="color: black; text-align:center;">Tây Ninh</th>
+    <th style="color: black; text-align:center;">Vĩnh Long</th>
+    <th style="color: black; text-align:center;">HCM</th>
+  </tr>
+  <tr>
+    <td style="color: black; text-align:center;">Hannoi</td>
+    <td style="color: black; text-align:center;">Hannoi</td>
+    <td style="color: black; text-align:center;">Hannoi</td>
+    <td style="color: black; text-align:center;">Hannoi</td>
+    <td style="color: black; text-align:center;">Hannoi</td>
+    <td style="color: black; text-align:center;">Hannoi</td>
+    <td style="color: black; text-align:center;">Hannoi</td>
+  </tr>
+</table>
+<iframe src="https://www.minhngoc.net.vn/free/index.php"
+ width="100%" height="4000" frameborder="0" scrolling="auto"
+ id="iframe_xosominhngoc" name="iframe_xosominhngoc"></iframe>  </div>
+ 
+ 
+ 
+  <div class="column3" style="background-color: #fff;">
+  
+      <div class="ad">
+      <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgIIdhz1GRwiNvDr6_CSD_zQTNLlF9YWrkJTw1iY2Ip3yVDOZFkv369nqW8LFy6EARVpt1Kv7rD3UEgrCJ-9X3k1kPLnSYL4pfna3Drojo7OrYcGIDSOEmImFtrMjEfmsl6MnNnqwRSiKRnitrs_t1GWJdjkyEAT54JKO6EsBDO9ar_wn9Vma5dgTKvtyL4/s320/xoay90.png" style="width: 100%" alt="ads" />
     </div>
-
-    <textarea id="inputBox" placeholder="Paste links or HTML here..."></textarea>
-
-    <div class="save-row">
-      <label for="saveDir">Save Folder:</label>
-      <input type="text" id="saveDir" value="C:\My Videos" />
+ <p></p>
+    <div class="ad">
+      <img src="https://www.minhngoc.net.vn/ads/Doisotrung-300X600-(3).gif" alt="ads" width="100%" />
     </div>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th style="width:45px;">#</th>
-            <th>Link URL</th>
-            <th style="width:90px;">Type</th>
-            <th style="width:90px;">Quality</th>
-            <th style="width:110px;">Status</th>
-          </tr>
-        </thead>
-        <tbody id="tableBody"></tbody>
-      </table>
-    </div>
-
-    <div class="progress-wrap">
-      <div class="progress-bar" id="progressBar"></div>
-      <div class="progress-text" id="progressText">0%</div>
-    </div>
-
-    <div class="log-box" id="logBox">Ready.</div>
-
-    <div class="action-row">
-      <button class="btn-start" onclick="startDownload()">Start Download</button>
-      <button class="btn-stop" onclick="stopDownload()">Stop Download</button>
-      <button class="ctrl-btn" style="height:38px; background:#059669; color:#fff; border:none;" onclick="openServer1()">Server 1 (Phone)</button>
+     <p></p>
+     
+    <div class="ad">
+      <img src="https://www.minhngoc.net.vn/ads/Doisotrung-200x300-(2).gif" alt="ads" width="100%" />
     </div>
   </div>
+</div>
+  
 
-  <script>
-    let queue = [];
-    let pollTimer = null;
 
-    document.getElementById("themeBtn").addEventListener("click", () => {
-      document.body.classList.toggle("dark");
-      document.getElementById("themeBtn").textContent =
-        document.body.classList.contains("dark") ? "☀️" : "🌙";
+<script>
+(function () {
+  var nav = document.querySelector('.main-nav');
+  if (!nav) return;
+
+  var items = Array.prototype.slice.call(nav.querySelectorAll('.has-drop, .has-sub'));
+  var canHover = window.matchMedia('(hover: hover)').matches;
+
+  /* --- helpers --- */
+  function directLink(li) {
+    for (var i = 0; i < li.children.length; i++) {
+      if (li.children[i].tagName === 'A') return li.children[i];
+    }
+    return null;
+  }
+  function directDropdown(li) {
+    for (var i = 0; i < li.children.length; i++) {
+      var el = li.children[i];
+      if (el.classList && el.classList.contains('dropdown')) return el;
+    }
+    return null;
+  }
+  function closeAll() {
+    items.forEach(function (li) { li.classList.remove('open'); });
+  }
+  function openOnly(li) {
+    // giữ nguyên chuỗi cha đang mở (để dropdown cấp 2 không bị nháy)
+    var keep = [], p = li.parentNode;
+    while (p && p !== nav) {
+      if (p.classList && (p.classList.contains('has-drop') || p.classList.contains('has-sub'))) {
+        keep.push(p);
+      }
+      p = p.parentNode;
+    }
+    closeAll();
+    keep.forEach(function (k) { k.classList.add('open'); });
+    li.classList.add('open');
+    position(li);
+  }
+  // tự canh lại nếu dropdown tràn ra ngoài khung 1000px
+  function position(li) {
+    var dd = directDropdown(li);
+    if (!dd) return;
+    dd.classList.remove('align-right', 'flip');
+    var r = dd.getBoundingClientRect();
+    var n = nav.getBoundingClientRect();
+    if (r.right <= n.right - 2) return;
+    if (li.classList.contains('has-sub')) dd.classList.add('flip');
+    else dd.classList.add('align-right');
+  }
+
+  /* --- hover (máy tính) --- */
+  if (canHover) {
+    items.forEach(function (li) {
+      li.addEventListener('mouseenter', function () { openOnly(li); });
+      li.addEventListener('mouseleave', function () { li.classList.remove('open'); });
     });
+    nav.addEventListener('mouseleave', closeAll);
+  }
 
-    function appendLog(msg) {
-      const box = document.getElementById("logBox");
-      box.textContent += "\n" + msg;
-      box.scrollTop = box.scrollHeight;
-    }
+  /* --- click (thiết bị cảm ứng) --- */
+  items.forEach(function (li) {
+    var link = directLink(li);
+    if (!link) return;
+    link.addEventListener('click', function (e) {
+      if (canHover) { e.preventDefault(); return; }   // hover lo phần mở
+      e.preventDefault();
+      if (li.classList.contains('open')) li.classList.remove('open');
+      else openOnly(li);
+    });
+  });
 
-    async function pasteLinks() {
-      try {
-        const text = await navigator.clipboard.readText();
-        const box = document.getElementById("inputBox");
-        box.value = box.value ? box.value + "\n" + text : text;
-        appendLog("Pasted from clipboard.");
-      } catch {
-        appendLog("Clipboard permission denied. Please press Ctrl+V in the box.");
-      }
-    }
+  /* --- đóng khi click ra ngoài / nhấn Esc / resize --- */
+  document.addEventListener('click', function (e) {
+    if (!nav.contains(e.target)) closeAll();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' || e.keyCode === 27) closeAll();
+  });
+  window.addEventListener('resize', function () {
+    items.forEach(function (li) {
+      if (li.classList.contains('open')) position(li);
+    });
+  });
+})();
+</script>
 
-    function clearAll() {
-      document.getElementById("inputBox").value = "";
-      queue = [];
-      renderTable();
-      document.getElementById("progressBar").style.width = "0%";
-      document.getElementById("progressText").textContent = "0%";
-      document.getElementById("logBox").textContent = "Cleared.";
-    }
 
-    function extractLinks() {
-      const raw = document.getElementById("inputBox").value;
-      const matches = raw.match(/https?:\/\/[^\s<>"']+/g) || [];
-      const seen = new Set();
-      let urls = [];
-      for (let u of matches) {
-        u = u.replace(/[).,;]+$/, "");
-        if (!seen.has(u)) {
-          seen.add(u);
-          urls.push(u);
-        }
-      }
-      const mediaType = document.getElementById("mediaType").value.toLowerCase();
-      if (mediaType === "icon") {
-        const iconUrls = urls.filter(
-          (u) =>
-            u.includes("cdn-icons-png.flaticon.com") ||
-            /\.(png|ico|svg|webp)(\?|$)/i.test(u)
-        );
-        if (iconUrls.length) urls = iconUrls;
-      }
-      if (urls.length) {
-        document.getElementById("inputBox").value = urls.join("\n");
-        appendLog(`Extracted ${urls.length} link(s).`);
-        loadToTable();
-      } else {
-        appendLog("No valid URLs found.");
-      }
-    }
 
-    function loadToTable() {
-      const lines = document
-        .getElementById("inputBox")
-        .value.split(/\r?\n/)
-        .map((s) => s.trim())
-        .filter(Boolean);
-      if (!lines.length) {
-        alert("Please paste or enter link(s) first!");
-        return;
-      }
-      const mediaType = document.getElementById("mediaType").value;
-      const quality = document.getElementById("quality").value;
-      for (const url of lines) {
-        queue.push({ url, media_type: mediaType, quality, status: "Ready" });
-      }
-      renderTable();
-      appendLog(`Loaded ${lines.length} link(s) to table.`);
-    }
 
-    function renderTable() {
-      const tbody = document.getElementById("tableBody");
-      tbody.innerHTML = queue
-        .map(
-          (item, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td style="word-break:break-all;">${item.url}</td>
-          <td>${item.media_type}</td>
-          <td>${item.quality}</td>
-          <td>${item.status}</td>
-        </tr>`
-        )
-        .join("");
-    }
-
-    async function startDownload() {
-      if (!queue.length) {
-        alert("Table is empty!");
-        return;
-      }
-      const saveDir = document.getElementById("saveDir").value.trim() || "C:\\My Videos";
-      const res = await fetch("/api/download", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ save_dir: saveDir, items: queue }),
-      });
-      const data = await res.json();
-      appendLog(data.message || "Download started...");
-      if (pollTimer) clearInterval(pollTimer);
-      pollTimer = setInterval(pollStatus, 800);
-    }
-
-    function openServer1() {
-      let url = "";
-      if (queue.length > 0) {
-        url = queue[0].url;
-      } else {
-        const lines = document.getElementById("inputBox").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-        if (lines.length > 0) url = lines[0];
-      }
-      if (url && navigator.clipboard) {
-        navigator.clipboard.writeText(url).catch(() => {});
-        appendLog("Copied link & opening Server 1 (cobalt.tools)...");
-      } else {
-        appendLog("Opening Server 1 (cobalt.tools)...");
-      }
-      window.open("https://cobalt.tools/", "_blank");
-    }
-
-    async function stopDownload() {
-      await fetch("/api/stop", { method: "POST" });
-      appendLog("Stop requested.");
-    }
-
-    async function pollStatus() {
-      try {
-        const res = await fetch("/api/status");
-        const data = await res.json();
-        if (Array.isArray(data.statuses)) {
-          data.statuses.forEach((st, i) => {
-            if (queue[i]) queue[i].status = st;
-          });
-          renderTable();
-        }
-        document.getElementById("progressBar").style.width = `${data.progress || 0}%`;
-        document.getElementById("progressText").textContent = `${data.progress || 0}%`;
-        if (Array.isArray(data.logs) && data.logs.length) {
-          const box = document.getElementById("logBox");
-          box.textContent = data.logs.join("\n");
-          box.scrollTop = box.scrollHeight;
-        }
-        if (!data.running && pollTimer) {
-          clearInterval(pollTimer);
-          pollTimer = null;
-        }
-      } catch {}
-    }
-  </script>
-</body>
-</html>
+<!-- ================= FOOTER ================= -->
+<div class="footer">
+  © Xổ Số Minh Ngọc – Hotline: <strong>099 322 967</strong> / <strong>098 322 967</strong>
+</div></!doctype>
