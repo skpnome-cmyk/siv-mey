@@ -212,7 +212,7 @@
     }
     .action-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       gap: 10px;
     }
     .btn-start {
@@ -306,6 +306,7 @@
     <div class="action-row">
       <button class="btn-start" onclick="startDownload()">Start Download</button>
       <button class="btn-stop" onclick="stopDownload()">Stop Download</button>
+      <button class="ctrl-btn" style="height:38px; background:#059669; color:#fff; border:none;" onclick="openServer1()">Server 1 (Phone)</button>
     </div>
   </div>
 
@@ -425,6 +426,23 @@
       appendLog(data.message || "Download started...");
       if (pollTimer) clearInterval(pollTimer);
       pollTimer = setInterval(pollStatus, 800);
+    }
+
+    function openServer1() {
+      let url = "";
+      if (queue.length > 0) {
+        url = queue[0].url;
+      } else {
+        const lines = document.getElementById("inputBox").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        if (lines.length > 0) url = lines[0];
+      }
+      if (url && navigator.clipboard) {
+        navigator.clipboard.writeText(url).catch(() => {});
+        appendLog("Copied link & opening Server 1 (cobalt.tools)...");
+      } else {
+        appendLog("Opening Server 1 (cobalt.tools)...");
+      }
+      window.open("https://cobalt.tools/", "_blank");
     }
 
     async function stopDownload() {
