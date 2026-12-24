@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tool Download Videos &amp; Audio - Web</title>
+  <link rel="icon" type="image/png" href="/app_icon.png" />
+  <link rel="apple-touch-icon" href="/app_icon.png" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#00557f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sivmey" />
   <style>
     :root {
       --bg: #dadada;
@@ -103,7 +110,14 @@
       gap: 8px;
     }
     @media (max-width: 720px) {
+      body { padding: 10px; }
+      .header h1 { font-size: 22px; }
+      .header-spacer, .theme-btn { width: 38px; height: 38px; }
       .controls { grid-template-columns: repeat(2, 1fr); }
+      .save-bar button { padding: 0 8px; font-size: 12px; }
+      table { font-size: 12px; }
+      th, td { padding: 6px 6px; }
+      .url-cell { max-width: 115px; }
     }
     button, select, input[type="text"] {
       height: 34px;
@@ -167,13 +181,21 @@
     th, td {
       padding: 7px 10px;
       border-bottom: 1px solid var(--border);
-      text-align: left;
+      text-align: center;
+      vertical-align: middle;
     }
     th {
       background: var(--th-bg);
       color: var(--th-text);
       position: sticky;
       top: 0;
+      white-space: nowrap;
+    }
+    .url-cell {
+      max-width: 420px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .progress-wrap {
       width: 100%;
@@ -212,7 +234,7 @@
     }
     .action-row {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
     .btn-start {
@@ -233,10 +255,150 @@
       cursor: pointer;
     }
     .btn-stop:hover { background: #ef4444; }
+    .social-row a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .save-bar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      background: #0080bc;
+      padding: 5px;
+      border-radius: 6px;
+    }
+    .save-bar button {
+      background: #00557f;
+      color: #fff;
+      font-weight: 700;
+      padding: 0 12px;
+      border: 1px solid #004568;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .save-bar button:hover { background: #006da3; }
+    .save-bar input {
+      flex: 1;
+      padding: 0 10px;
+      background: var(--input-bg);
+      color: var(--text);
+    }
+    .btn-admin {
+      width: 100%;
+      height: 34px;
+      background: #00557f;
+      color: #fff;
+      font-weight: 700;
+      border: 1px solid #004568;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .btn-admin:hover { background: #006da3; }
+    .marquee-bar {
+      width: 100%;
+      overflow: hidden;
+      background: #00557f;
+      color: #ffffff;
+      border-radius: 5px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .marquee-track {
+      display: inline-block;
+      white-space: nowrap;
+      padding-left: 100%;
+      animation: marqueeScroll 22s linear infinite;
+    }
+    .marquee-bar:hover .marquee-track { animation-play-state: paused; }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    .modal-card h3 { margin: 0; }
+    .file-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 13px;
+    }
+    .file-item a {
+      background: #059669;
+      color: #fff;
+      text-decoration: none;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    tbody tr { cursor: pointer; }
+    tbody tr.selected { background: rgba(14, 165, 233, 0.22); }
+    .ctx-menu {
+      position: fixed;
+      z-index: 1000;
+      min-width: 190px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      padding: 4px 0;
+      display: none;
+      font-size: 13px;
+    }
+    .ctx-menu.open { display: block; }
+    .ctx-item {
+      padding: 7px 14px;
+      cursor: pointer;
+    }
+    .ctx-item:hover { background: var(--btn-bg); color: var(--btn-text); }
+    .ctx-sep {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 0;
+    }
   </style>
 </head>
 <body class="dark">
   <div class="container">
+    <div style="text-align:center;">
+      <img src="/logo_top.png" alt="Logo" style="width:120px; height:120px; object-fit:contain; display:inline-block;" />
+    </div>
     <div class="header">
       <div class="header-spacer"></div>
       <h1>Tool Download Videos</h1>
@@ -245,10 +407,22 @@
     <div class="subtitle">Link Download Photo Videos Audio Auto Convert To Mp3 &amp; Icon</div>
 
     <div class="social-row">
-      <a href="https://www.facebook.com" target="_blank">Facebook</a>
-      <a href="https://www.tiktok.com" target="_blank">TikTok</a>
-      <a href="https://www.youtube.com" target="_blank">YouTube</a>
-      <a href="https://www.instagram.com" target="_blank">Instagram</a>
+      <a href="https://www.facebook.com" target="_blank">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.971H15.83c-1.491 0-1.956.93-1.956 1.886v2.267h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg>
+        Facebook
+      </a>
+      <a href="https://www.tiktok.com" target="_blank">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.76a4.85 4.85 0 0 1-1.01-.07z"/></svg>
+        TikTok
+      </a>
+      <a href="https://www.youtube.com" target="_blank">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#FF0000"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        YouTube
+      </a>
+      <a href="https://www.instagram.com" target="_blank">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#E4405F"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+        Instagram
+      </a>
     </div>
 
     <div class="controls">
@@ -276,9 +450,10 @@
 
     <textarea id="inputBox" placeholder="Paste links or HTML here..."></textarea>
 
-    <div class="save-row">
-      <label for="saveDir">Save Folder:</label>
+    <div class="save-bar">
+      <button onclick="chooseSaveAs()">💾 Save As</button>
       <input type="text" id="saveDir" value="C:\My Videos" />
+      <button onclick="openFolderModal()">📁 Folder</button>
     </div>
 
     <div class="table-wrap">
@@ -287,6 +462,7 @@
           <tr>
             <th style="width:45px;">#</th>
             <th>Link URL</th>
+            <th style="width:90px;">Duration</th>
             <th style="width:90px;">Type</th>
             <th style="width:90px;">Quality</th>
             <th style="width:110px;">Status</th>
@@ -306,8 +482,80 @@
     <div class="action-row">
       <button class="btn-start" onclick="startDownload()">Start Download</button>
       <button class="btn-stop" onclick="stopDownload()">Stop Download</button>
-      <button class="ctrl-btn" style="height:38px; background:#059669; color:#fff; border:none;" onclick="openServer1()">Server 1 (Phone)</button>
     </div>
+
+    <button class="btn-admin" onclick="openAdminModal()">Admin</button>
+
+    <a href="https://t.me/VM_source" target="_blank" style="text-decoration:none;">
+      <div class="marquee-bar" id="marqueeBar" title="Contact Telegram: @VM_source">
+        <div class="marquee-track" id="marqueeText">🎉 សូមស្វាគមន៍មកកាន់ Tool Download Videos &amp; Audio | ទំនាក់ទំនង Telegram: @VM_source | Tel: 098322967 / 099322967 🎉</div>
+      </div>
+    </a>
+  </div>
+
+  <!-- Folder / Downloaded Files Modal -->
+  <div class="modal-backdrop" id="folderModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>📁 Downloaded Files</h3>
+        <button class="ctrl-btn" style="padding:0 12px;" onclick="closeModal('folderModal')">Close</button>
+      </div>
+      <div id="folderPathInfo" style="font-size:12px; opacity:0.8;"></div>
+      <div id="fileList" style="display:flex; flex-direction:column; gap:6px;">Loading...</div>
+    </div>
+  </div>
+
+  <!-- Admin Contact & Marquee Modal -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>⚙️ Admin Contact &amp; Banner</h3>
+        <button class="ctrl-btn" style="padding:0 12px;" onclick="closeModal('adminModal')">Close</button>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px; padding:8px; border:1px solid var(--border); border-radius:6px;">
+        <img src="/app_icon.png" alt="Admin" style="width:56px; height:56px; border-radius:10px;" />
+        <div style="flex:1; display:flex; flex-direction:column; gap:6px;">
+          <a href="https://t.me/VM_source" target="_blank" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; background:#0088cc; color:#fff; text-decoration:none; padding:7px 12px; border-radius:5px; font-weight:700; font-size:13px;">
+            ✈️ Telegram: @VM_source
+          </a>
+          <div style="display:flex; gap:6px;">
+            <a href="tel:098322967" style="flex:1; text-align:center; background:var(--btn-bg); color:var(--btn-text); text-decoration:none; padding:5px; border-radius:4px; font-size:12px; font-weight:600;">📞 098322967</a>
+            <a href="tel:099322967" style="flex:1; text-align:center; background:var(--btn-bg); color:var(--btn-text); text-decoration:none; padding:5px; border-radius:4px; font-size:12px; font-weight:600;">📞 099322967</a>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
+        <a href="/download/sivmey.exe" style="text-align:center; background:#00557f; color:#fff; text-decoration:none; padding:6px; border-radius:4px; font-size:12px; font-weight:700;">💻 Windows</a>
+        <a href="/download/sivmey.mobileconfig" style="text-align:center; background:#334155; color:#fff; text-decoration:none; padding:6px; border-radius:4px; font-size:12px; font-weight:700;">🍎 iPhone</a>
+        <a href="/download/sivmey.apk" style="text-align:center; background:#059669; color:#fff; text-decoration:none; padding:6px; border-radius:4px; font-size:12px; font-weight:700;">🤖 Android</a>
+      </div>
+      <label>Banner Text:</label>
+      <input type="text" id="adminText" style="padding:0 8px; background:var(--input-bg); color:var(--text);" />
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+        <div>
+          <label style="font-size:12px;">Text Color</label>
+          <input type="color" id="adminTextColor" value="#ffffff" style="width:100%;" />
+        </div>
+        <div>
+          <label style="font-size:12px;">BG Color</label>
+          <input type="color" id="adminBgColor" value="#00557f" style="width:100%;" />
+        </div>
+        <div>
+          <label style="font-size:12px;">Speed (0.5 - 3)</label>
+          <input type="number" id="adminSpeed" value="1.0" step="0.2" min="0.3" max="5" style="width:100%; padding:0 6px; background:var(--input-bg); color:var(--text);" />
+        </div>
+      </div>
+      <button class="btn-start" onclick="saveAdminConfig()">Save Changes</button>
+    </div>
+  </div>
+
+  <!-- Table Right-Click Context Menu -->
+  <div class="ctx-menu" id="ctxMenu">
+    <div class="ctx-item" onclick="ctxCopyLink()">Copy Link</div>
+    <div class="ctx-item" onclick="ctxDeleteSelected()">Delete Selected Row(s)</div>
+    <div class="ctx-item" onclick="ctxClearCompleted()">Clear Completed Items</div>
+    <div class="ctx-sep"></div>
+    <div class="ctx-item" onclick="ctxOpenFolder()">Open Save Folder</div>
   </div>
 
   <script>
@@ -320,10 +568,39 @@
         document.body.classList.contains("dark") ? "☀️" : "🌙";
     });
 
+    document.getElementById("mediaType").addEventListener("change", (e) => {
+      let changed = false;
+      for (const item of queue) {
+        if (item.status === "Ready") {
+          item.media_type = e.target.value;
+          changed = true;
+        }
+      }
+      if (changed) renderTable();
+    });
+
+    document.getElementById("quality").addEventListener("change", (e) => {
+      let changed = false;
+      for (const item of queue) {
+        if (item.status === "Ready") {
+          item.quality = e.target.value;
+          changed = true;
+        }
+      }
+      if (changed) renderTable();
+    });
+
     function appendLog(msg) {
       const box = document.getElementById("logBox");
       box.textContent += "\n" + msg;
       box.scrollTop = box.scrollHeight;
+    }
+
+    let selectedRows = new Set();
+    let ctxRowIndex = -1;
+
+    function isPlaylistUrl(url) {
+      return /[?&]list=/.test(url) || /youtube\.com\/playlist/i.test(url);
     }
 
     async function pasteLinks() {
@@ -332,10 +609,22 @@
         const box = document.getElementById("inputBox");
         box.value = box.value ? box.value + "\n" + text : text;
         appendLog("Pasted from clipboard.");
+        if (isPlaylistUrl(text)) {
+          await loadToTable();
+        }
       } catch {
         appendLog("Clipboard permission denied. Please press Ctrl+V in the box.");
       }
     }
+
+    document.getElementById("inputBox").addEventListener("paste", () => {
+      setTimeout(() => {
+        const val = document.getElementById("inputBox").value;
+        if (isPlaylistUrl(val)) {
+          loadToTable();
+        }
+      }, 50);
+    });
 
     function clearAll() {
       document.getElementById("inputBox").value = "";
@@ -376,7 +665,7 @@
       }
     }
 
-    function loadToTable() {
+    async function loadToTable() {
       const lines = document
         .getElementById("inputBox")
         .value.split(/\r?\n/)
@@ -388,11 +677,69 @@
       }
       const mediaType = document.getElementById("mediaType").value;
       const quality = document.getElementById("quality").value;
-      for (const url of lines) {
-        queue.push({ url, media_type: mediaType, quality, status: "Ready" });
+
+      const expandedLines = [];
+      for (const line of lines) {
+        if (isPlaylistUrl(line)) {
+          appendLog(`Expanding playlist: ${line} ...`);
+          try {
+            const res = await fetch("/api/expand-playlist", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ url: line }),
+            });
+            const data = await res.json();
+            if (Array.isArray(data.items) && data.items.length > 0) {
+              for (const entry of data.items) {
+                expandedLines.push({
+                  url: entry.url,
+                  duration: entry.duration || "N/A",
+                  needDuration: false,
+                });
+              }
+              appendLog(`Expanded ${data.items.length} song(s) from playlist.`);
+              continue;
+            }
+          } catch {}
+        }
+        expandedLines.push({ url: line, duration: "...", needDuration: true });
+      }
+
+      const startIndex = queue.length;
+      for (const item of expandedLines) {
+        queue.push({
+          url: item.url,
+          duration: item.duration,
+          media_type: mediaType,
+          quality,
+          status: "Ready",
+        });
       }
       renderTable();
-      appendLog(`Loaded ${lines.length} link(s) to table.`);
+      appendLog(`Loaded ${expandedLines.length} link(s) to table.`);
+
+      // Fetch durations asynchronously for single links
+      expandedLines.forEach(async (item, idx) => {
+        if (!item.needDuration) return;
+        const qIdx = startIndex + idx;
+        try {
+          const res = await fetch("/api/duration", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url: item.url }),
+          });
+          const data = await res.json();
+          if (queue[qIdx]) {
+            queue[qIdx].duration = data.duration || "N/A";
+            renderTable();
+          }
+        } catch {
+          if (queue[qIdx]) {
+            queue[qIdx].duration = "N/A";
+            renderTable();
+          }
+        }
+      });
     }
 
     function renderTable() {
@@ -400,9 +747,10 @@
       tbody.innerHTML = queue
         .map(
           (item, i) => `
-        <tr>
+        <tr class="${selectedRows.has(i) ? "selected" : ""}" onclick="selectRow(${i}, event)" oncontextmenu="showCtxMenu(event, ${i})">
           <td>${i + 1}</td>
-          <td style="word-break:break-all;">${item.url}</td>
+          <td class="url-cell" title="${item.url}">${item.url}</td>
+          <td>${item.duration || "..."}</td>
           <td>${item.media_type}</td>
           <td>${item.quality}</td>
           <td>${item.status}</td>
@@ -411,11 +759,193 @@
         .join("");
     }
 
+    function selectRow(idx, ev) {
+      if (ev && (ev.ctrlKey || ev.metaKey)) {
+        if (selectedRows.has(idx)) selectedRows.delete(idx);
+        else selectedRows.add(idx);
+      } else {
+        selectedRows.clear();
+        selectedRows.add(idx);
+      }
+      renderTable();
+    }
+
+    function showCtxMenu(ev, idx) {
+      ev.preventDefault();
+      ctxRowIndex = idx;
+      if (!selectedRows.has(idx)) {
+        selectedRows.clear();
+        selectedRows.add(idx);
+        renderTable();
+      }
+      const menu = document.getElementById("ctxMenu");
+      menu.style.left = `${Math.min(ev.clientX, window.innerWidth - 200)}px`;
+      menu.style.top = `${Math.min(ev.clientY, window.innerHeight - 160)}px`;
+      menu.classList.add("open");
+    }
+
+    document.addEventListener("click", () => {
+      document.getElementById("ctxMenu").classList.remove("open");
+    });
+
+    function ctxCopyLink() {
+      const idx = ctxRowIndex >= 0 ? ctxRowIndex : [...selectedRows][0];
+      if (idx !== undefined && queue[idx]) {
+        navigator.clipboard?.writeText(queue[idx].url).catch(() => {});
+        appendLog(`Copied link: ${queue[idx].url}`);
+      }
+    }
+
+    function ctxDeleteSelected() {
+      if (selectedRows.size === 0 && ctxRowIndex >= 0) selectedRows.add(ctxRowIndex);
+      if (selectedRows.size === 0) return;
+      queue = queue.filter((_, i) => !selectedRows.has(i));
+      selectedRows.clear();
+      renderTable();
+      appendLog("Deleted selected row(s).");
+    }
+
+    function ctxClearCompleted() {
+      const before = queue.length;
+      queue = queue.filter((item) => item.status !== "Done");
+      selectedRows.clear();
+      renderTable();
+      appendLog(`Cleared ${before - queue.length} completed item(s).`);
+    }
+
+    function ctxOpenFolder() {
+      openFolderModal();
+    }
+
+    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    let autoDownloadedSet = new Set();
+
+    (function initSaveDir() {
+      const el = document.getElementById("saveDir");
+      if (isMobile) {
+        el.value = "Phone Downloads (Auto Save)";
+        el.readOnly = true;
+      } else {
+        el.value = localStorage.getItem("saveDir") || "C:\\My Videos";
+      }
+    })();
+
+    function chooseSaveAs() {
+      if (isMobile) {
+        alert("On iPhone & Android, downloaded files automatically save to your Phone Downloads / Files!");
+        return;
+      }
+      const current = document.getElementById("saveDir").value;
+      const next = prompt("Enter Save Folder path (Default: C:\\My Videos):", current);
+      if (next !== null && next.trim()) {
+        document.getElementById("saveDir").value = next.trim();
+        localStorage.setItem("saveDir", next.trim());
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    async function openFolderModal() {
+      const dir = document.getElementById("saveDir").value.trim();
+      try {
+        await fetch("/api/open-folder", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ dir }),
+        });
+      } catch {}
+      document.getElementById("folderModal").classList.add("open");
+      const listEl = document.getElementById("fileList");
+      listEl.innerHTML = "Loading...";
+      try {
+        const res = await fetch(`/api/files?dir=${encodeURIComponent(dir)}`);
+        const data = await res.json();
+        document.getElementById("folderPathInfo").textContent = isMobile
+          ? "Tap Download to save to Phone:"
+          : `Folder: C:\\My Videos (${data.dir})`;
+        if (!data.files || !data.files.length) {
+          listEl.innerHTML = "<div>No downloaded files found yet.</div>";
+          return;
+        }
+        listEl.innerHTML = data.files
+          .map((f) => {
+            const mb = (f.size / (1024 * 1024)).toFixed(2);
+            const href = `/api/file?name=${encodeURIComponent(f.name)}&dir=${encodeURIComponent(dir)}`;
+            return `<div class="file-item"><span style="word-break:break-all;">${f.name} (${mb} MB)</span><a href="${href}" download>Download</a></div>`;
+          })
+          .join("");
+      } catch {
+        listEl.innerHTML = "<div>Failed to load files.</div>";
+      }
+    }
+
+    function applyMarquee(cfg) {
+      const bar = document.getElementById("marqueeBar");
+      const txt = document.getElementById("marqueeText");
+      txt.textContent = cfg.text || "";
+      bar.style.background = cfg.bg_color || "#00557f";
+      bar.style.color = cfg.text_color || "#ffffff";
+      const spd = Math.max(0.3, parseFloat(cfg.speed) || 1.0);
+      const sec = Math.round(22 / spd);
+      txt.style.animationDuration = `${sec}s`;
+    }
+
+    async function loadMarquee() {
+      try {
+        const res = await fetch("/api/marquee");
+        if (res.ok) applyMarquee(await res.json());
+      } catch {}
+    }
+
+    async function openAdminModal() {
+      try {
+        const res = await fetch("/api/marquee");
+        if (res.ok) {
+          const cfg = await res.json();
+          document.getElementById("adminText").value = cfg.text || "";
+          document.getElementById("adminTextColor").value = cfg.text_color || "#ffffff";
+          document.getElementById("adminBgColor").value = cfg.bg_color || "#00557f";
+          document.getElementById("adminSpeed").value = cfg.speed || 1.0;
+        }
+      } catch {}
+      document.getElementById("adminModal").classList.add("open");
+    }
+
+    async function saveAdminConfig() {
+      const payload = {
+        text: document.getElementById("adminText").value,
+        text_color: document.getElementById("adminTextColor").value,
+        bg_color: document.getElementById("adminBgColor").value,
+        speed: parseFloat(document.getElementById("adminSpeed").value) || 1.0,
+      };
+      try {
+        const res = await fetch("/api/marquee", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (res.ok) {
+          applyMarquee(await res.json());
+          closeModal("adminModal");
+          appendLog("Banner updated.");
+        }
+      } catch {}
+    }
+
+    loadMarquee();
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+
     async function startDownload() {
       if (!queue.length) {
         alert("Table is empty!");
         return;
       }
+      autoDownloadedSet.clear();
       const saveDir = document.getElementById("saveDir").value.trim() || "C:\\My Videos";
       const res = await fetch("/api/download", {
         method: "POST",
@@ -426,6 +956,16 @@
       appendLog(data.message || "Download started...");
       if (pollTimer) clearInterval(pollTimer);
       pollTimer = setInterval(pollStatus, 800);
+    }
+
+    function triggerBrowserDownload(fileName) {
+      const dir = document.getElementById("saveDir").value.trim();
+      const a = document.createElement("a");
+      a.href = `/api/file?name=${encodeURIComponent(fileName)}&dir=${encodeURIComponent(dir)}`;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
     }
 
     function openServer1() {
@@ -457,6 +997,10 @@
         if (Array.isArray(data.statuses)) {
           data.statuses.forEach((st, i) => {
             if (queue[i]) queue[i].status = st;
+            if (isMobile && st === "Done" && Array.isArray(data.files) && data.files[i] && !autoDownloadedSet.has(i)) {
+              autoDownloadedSet.add(i);
+              triggerBrowserDownload(data.files[i]);
+            }
           });
           renderTable();
         }
