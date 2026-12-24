@@ -1,0 +1,19 @@
+{
+  "name": "Sivmey Download Videos & Audio",
+  "short_name": "Sivmey",
+  "description": "Download Videos, Audio MP3, Photos & Icons",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1e1e2e",
+  "theme_color": "#00557f",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/app_icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
